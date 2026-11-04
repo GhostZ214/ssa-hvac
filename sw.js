@@ -1,5 +1,5 @@
 /* Sonoran Schools HVAC - service worker (offline precache). Bump VERSION when files change. */
-const VERSION = 'ssa-hvac-v6';
+const VERSION = 'ssa-hvac-v7';
 const PRECACHE = [
   './',
   './index.html',

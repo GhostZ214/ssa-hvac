@@ -128,6 +128,29 @@ img{max-width:100%}
 a.m.lbl-pill{font-size:calc((var(--lb) + 1px)*var(--lz))!important;display:inline-flex!important;align-items:center;justify-content:center;box-sizing:border-box}
 .mk>span.lb{top:auto!important;bottom:calc(100% + 2px*var(--lz))!important}
 </style>
+<style id="bz-css">
+#bz-bar{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:6px 8px;box-sizing:border-box;max-width:100%;
+ background:rgba(20,24,30,.92);font:600 14px/1.1 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;z-index:30;align-items:center}
+#bz-bar::-webkit-scrollbar{display:none}
+@media (max-width:600px){#bz-bar{flex-wrap:wrap;gap:5px}#bz-bar .bz-l{display:none}#bz-bar button{padding:0 10px;font-size:13.5px}}
+#bz-bar .bz-l{color:#cfd6df;font-size:12px;font-weight:600;white-space:nowrap;padding:0 2px 0 2px}
+#bz-bar button{flex:none;min-height:36px;min-width:0;padding:0 12px;border-radius:18px;border:1.5px solid #8a96a6;background:#fff;color:#1d2733;
+ font:inherit;white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;margin:0}
+#bz-bar button[aria-pressed=true]{background:#1F4E79;border-color:#1F4E79;color:#fff}
+@media (pointer:coarse){#bz-bar button{min-height:40px;min-width:44px}}
+#bz-bar.bz-sticky{position:sticky;top:0;left:0}
+#bz-vp.bz-on{overflow:auto;-webkit-overflow-scrolling:touch;position:relative}
+#bz-vp.bz-on>#wrap{max-width:none!important;margin:0!important}
+#wrap.bz-alt>:not(#bz-alt){display:none!important}
+#bz-alt{background:#222;color:#eee;padding:8px;font:14px/1.35 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+#bz-alt img{display:block;width:min(100%,560px)!important;height:auto;max-height:60vh;object-fit:contain;margin:0 auto;border-radius:4px;image-rendering:auto}
+#bz-alt .bz-cap{font-size:12px;color:#bbb;text-align:center;margin:4px 0 8px}
+#bz-alt .bz-note{font-size:13px;background:#3a3320;color:#ffe8a8;border-radius:6px;padding:6px 8px;margin-bottom:8px}
+#bz-alt .bz-us{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+#bz-alt a.bz-u{display:flex!important;flex-direction:column;align-items:flex-start!important;justify-content:center;min-height:44px;padding:6px 9px;border-radius:8px;background:#fff;color:#1d2733;text-decoration:none;border-left:5px solid #1428c8}
+#bz-alt a.bz-u b{font-size:14px}#bz-alt a.bz-u small{font-size:11.5px;color:#555}
+body.bz-alt-on .ctl,body.bz-alt-on .side{display:none!important}
+</style>
 </head><body>
 <div id="side">
 <h1>Sonoran Science Academy Phoenix &ndash; HVAC roof map</h1>
@@ -362,5 +385,53 @@ document.querySelectorAll('a[href*="docs.google.com"]').forEach(function(a){if(a
   var s=vv?vv.scale:1;a.style.minWidth=Math.round(r.width)+'px';a.style.minHeight=Math.round(r.height)+'px';a.classList.add('lbl-pill');});}
  function upd(){var s=R.dataset.lzForce?+R.dataset.lzForce:(vv?vv.scale:1);var z=Math.max(.3,Math.min(1,1/(s||1)));R.style.setProperty('--lz',z.toFixed(3));}
  pills();upd();addEventListener('load',function(){pills();upd()});if(vv){vv.addEventListener('resize',upd);}addEventListener('resize',upd);setTimeout(pills,500);
+})();</script>
+<script id="bz-js">(function(){
+ var C={"mode":"phx","opts":[{"k":"all","n":"Whole campus"},{"k":"K8","n":"Elementary (K-8)"},{"k":"HS","n":"High School"},{"k":"GYM","n":"Gym"}]},STEM='SSA_Phoenix',KEY='bz:'+STEM,cur=null;
+ function $(s){return document.querySelector(s)}
+ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+ var bar=document.createElement('div');bar.id='bz-bar';bar.setAttribute('role','group');bar.setAttribute('aria-label','Building');
+ bar.innerHTML='<span class="bz-l">Building:</span>'+C.opts.map(function(o){return '<button type="button" data-k="'+o.k+'" aria-pressed="false">'+esc(o.n)+'</button>'}).join('');
+ var wrap=document.getElementById('wrap');
+ if(C.mode==='views'){wrap.parentNode.insertBefore(bar,wrap);}
+ else if(C.mode==='phx'){wrap.insertBefore(bar,wrap.firstChild);bar.classList.add('bz-sticky');}
+ else if(C.mode==='scroll'){var mn=document.getElementById('main');mn.parentNode.insertBefore(bar,mn);}
+ else if(C.mode==='vp'){var vp=document.getElementById('bz-vp');vp.parentNode.insertBefore(bar,vp);}
+ /* keep clear of the fixed Home button */
+ function homeGap(){var h=document.getElementById('ipad-home-btn');bar.style.marginTop='';if(bar.classList.contains('bz-sticky'))bar.style.top='';if(!h)return;
+  var a=h.getBoundingClientRect(),b=bar.getBoundingClientRect();
+  if(b.top<a.bottom+2&&b.bottom>a.top-2&&b.right>a.left){var d=Math.ceil(a.bottom+4-b.top);bar.style.marginTop=d+'px';if(bar.classList.contains('bz-sticky'))bar.style.top=d+'px';}}
+ function nudge(){try{dispatchEvent(new Event('resize'))}catch(e){}}
+ function alt(o){var d=document.getElementById('bz-alt');if(!d){d=document.createElement('div');d.id='bz-alt';wrap.appendChild(d);d.addEventListener('click',function(e){e.stopPropagation()})}
+  d.innerHTML='<img alt="'+esc(o.n)+' aerial" src="'+o.img+'"><div class="bz-cap">'+esc(o.cap)+' &middot; Aerial: Google</div>'+
+   '<div class="bz-note">Unit spots on this roof are not placed yet. Tap a unit to open its row in the master list.</div><div class="bz-us">'+
+   o.units.map(function(u){return '<a class="bz-u" target="_blank" rel="noopener" href="'+u.u+'"><b>'+esc(u.t)+'</b><small>'+esc(u.ty)+(u.rm?' &middot; Rm '+esc(u.rm):'')+'</small><small>'+esc(u.m)+'</small></a>'}).join('')+'</div>';}
+ function focusPct(view,inner,r,maxZ,aspect){/* returns zoom factor so rect r (% of inner) fills view */
+  var vw=view.clientWidth,vh=view.clientHeight||innerHeight;var z=Math.min(100/r[2],(vh/vw)/(r[3]/100*aspect));return Math.max(1,Math.min(maxZ,z*0.96));}
+ function sel(k,save){var o=null;C.opts.forEach(function(x){if(x.k===k)o=x});if(!o)o=C.opts[0];cur=o.k;
+  [].forEach.call(bar.querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',b.dataset.k===o.k?'true':'false');
+   if(b.dataset.k===o.k){var L=b.getBoundingClientRect().left-bar.getBoundingClientRect().left+bar.scrollLeft,R=L+b.offsetWidth;if(L<bar.scrollLeft+8||R>bar.scrollLeft+bar.clientWidth-8)bar.scrollLeft=Math.max(0,L-(bar.clientWidth-b.offsetWidth)/2);}});
+  var pop=document.getElementById('pop');if(pop&&C.mode!=='vp')pop.style.display='none';
+  if(C.mode==='views'){var on=o.k!=='main';wrap.classList.toggle('bz-alt',on);document.body.classList.toggle('bz-alt-on',on);if(on)alt(o);
+   var t=document.querySelector('header b');if(t)t.textContent=C.title.replace('{b}',o.n+(on?'':' Roof'));document.title=C.title.replace('{b}',o.n)+' Map';}
+  else if(C.mode==='phx'){if(o.k==='all'){window.fit&&fit()}else{window.goto&&goto(o.k)}}
+  else if(C.mode==='scroll'){var v=document.getElementById('view'),zm=document.getElementById('zm');
+   if(o.k==='all'){zm.value=100;zm.oninput({target:zm});v.scrollLeft=0;v.scrollTop=0}
+   else{var r=o.r,z=focusPct(v,wrap,r,4,820/1500);zm.value=Math.round(z*100);zm.oninput({target:zm});
+    requestAnimationFrame(function(){var W=wrap.offsetWidth,H=wrap.offsetHeight;v.scrollLeft=(r[0]+r[2]/2)/100*W-v.clientWidth/2;v.scrollTop=(r[1]+r[3]/2)/100*H-v.clientHeight/2;})}}
+  else if(C.mode==='vp'){var vp=document.getElementById('bz-vp');if(window.hide)try{hide()}catch(e){}
+   if(o.k==='all'){vp.classList.remove('bz-on');vp.style.height='';wrap.style.width='';}
+   else{vp.classList.add('bz-on');var r=o.r,cw=vp.clientWidth,ar=1250/1600,maxH=Math.max(260,Math.round(innerHeight*0.72));
+    var z=Math.max(1,Math.min(4,100/r[2],maxH/(r[3]/100*cw*ar)));wrap.style.width=(z*100)+'%';
+    var H=cw*z*ar;vp.style.height=Math.round(Math.min(H,Math.max(r[3]/100*H,Math.min(maxH,H))))+'px';
+    vp.scrollLeft=(r[0]+r[2]/2)/100*cw*z-cw/2;vp.scrollTop=(r[1]+r[3]/2)/100*H-vp.clientHeight/2;}}
+  if(save!==false)try{localStorage.setItem(KEY,o.k)}catch(e){}
+  homeGap();nudge();setTimeout(nudge,120);}
+ bar.addEventListener('click',function(e){e.stopPropagation();var b=e.target.closest('button[data-k]');if(b)sel(b.dataset.k);});
+ window.bzSelect=sel;
+ var saved=null;try{saved=localStorage.getItem(KEY)}catch(e){}
+ function init(){homeGap();var hasHash=location.hash.length>1;if(saved&&saved!==C.opts[0].k&&!(hasHash&&C.mode!=='views'))sel(saved,false);else sel(C.opts[0].k,false);}
+ if(document.readyState==='complete')setTimeout(init,60);else addEventListener('load',function(){setTimeout(init,60)});
+ addEventListener('resize',function(){homeGap()});
 })();</script>
 </body></html>
