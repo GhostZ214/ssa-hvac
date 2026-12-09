@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Map Editor (master copy) – Sonoran Schools HVAC</title>
+<meta name="theme-color" content="#0b2a44"><meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font:17px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#eef2f7;color:#1b2733}
+header{background:#0b2a44;color:#fff;padding:calc(20px + env(safe-area-inset-top)) 24px 18px}
+header h1{margin:0;font-size:26px}header p{margin:6px 0 0;opacity:.85;font-size:15px}
+main{padding:20px 24px;max-width:1100px;margin:0 auto}
+.how{background:#fff;border-radius:12px;padding:14px 18px;margin-bottom:18px;box-shadow:0 2px 8px rgba(31,78,121,.12);font-size:15px}
+.how b{color:#0b2a44}.how li{margin:3px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:16px}
+.card{background:#fff;border-radius:14px;padding:18px;box-shadow:0 2px 8px rgba(31,78,121,.12);border-top:6px solid #00a6c4}
+.card h2{margin:0 0 4px;font-size:20px;color:#0b2a44}.card .n{font-size:14px;color:#5b6b7b;margin-bottom:12px;min-height:20px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:10px;font-size:17px;font-weight:600;text-decoration:none;border:0;cursor:pointer;width:100%;touch-action:manipulation}
+.p{background:#0b2a44;color:#fff}.s{background:#fff;color:#0b2a44;border:2px solid #0b2a44;min-height:44px;font-size:15px;margin-top:8px}
+.all{background:#fff;border-radius:12px;padding:16px 18px;margin-top:20px;box-shadow:0 2px 8px rgba(31,78,121,.12)}
+.all .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.all .btn{width:auto;padding:0 18px;min-height:46px;font-size:16px}
+.red{background:#7a2a2a;color:#fff}
+#msg{margin-top:10px;font-size:15px;color:#0b6b2e;min-height:20px}
+a.back{color:#bfe3ff;font-size:15px}
+</style></head><body>
+<header><a class="back" href="../index.html">&#8962; Back to the live app</a><h1>&#9998; Map Editor &mdash; master copy</h1><p>Same maps as the live app, plus drag-to-move. Edits stay on this device until Central publishes them.</p></header>
+<main>
+<div class="how"><b>How it works</b><ol style="margin:6px 0 0;padding-left:20px">
+<li>Open a map. Unidentified units glow <b style="color:#d6009f">pink</b>, unconfirmed units <b style="color:#b37a00">amber</b>.</li>
+<li><b>Drag any unit</b> (mouse or finger) to its real spot. Tap a unit to rename a placeholder tag or nudge it with the arrows.</li>
+<li>Edits save automatically and work offline. <b>Undo</b>, <b>Reset this unit</b> and <b>Reset all</b> are in the bar at the bottom of each map.</li>
+<li>When you are done, use <b>Copy all changes</b> (or Export) below and send it to Central to publish to the live maps.</li></ol></div>
+<div class="grid" id="g"></div>
+<div class="all"><b>All facilities</b><div id="tot" style="font-size:15px;color:#5b6b7b;margin-top:2px"></div>
+<div class="row"><button class="btn p" id="cp">Copy all changes</button><button class="btn s" id="xj" style="margin-top:0">Export JSON</button><button class="btn s" id="xc" style="margin-top:0">Export CSV</button><button class="btn s" id="sh" style="margin-top:0" hidden>Share&hellip;</button><button class="btn red" id="ra">Reset ALL facilities</button></div>
+<div id="msg"></div></div>
+</main>
+<script src="editor-lib.js"></script>
+<script>
+(function(){var L=SSAEd,g=document.getElementById('g'),msg=document.getElementById('msg');
+ function say(t){msg.textContent=t}
+ function draw(){g.innerHTML='';var tot=0;
+  L.FACS.forEach(function(f){var s=L.summary(f.k);tot+=s.total;var c=document.createElement('article');c.className='card';
+   c.innerHTML='<h2>'+f.n+'</h2><div class="n">'+(s.total?(s.moved+' moved'+(s.renamed?', '+s.renamed+' renamed':'')):'No edits yet')+'</div><a class="btn p" href="map.html?m='+f.f+'">&#9998; Open editor</a>';g.appendChild(c)});
+  document.getElementById('tot').textContent=tot?tot+' edited unit'+(tot===1?'':'s')+' saved on this device.':'No edits saved on this device yet.';return tot}
+ function keysWith(){return L.FACS.map(function(f){return f.k}).filter(function(k){return L.summary(k).total})}
+ var tot=draw();
+ document.getElementById('xj').onclick=function(){var k=keysWith();if(!k.length)return say('No changes to export yet.');L.download(L.name(k.length===1?k:['all'],'json').replace('all-facilities','all-facilities'),L.toJSON(k),'application/json');say('Downloaded JSON.')};
+ document.getElementById('xc').onclick=function(){var k=keysWith();if(!k.length)return say('No changes to export yet.');L.download(L.name(k.length===1?k:['all'],'csv'),L.toCSV(k),'text/csv');say('Downloaded CSV.')};
+ document.getElementById('cp').onclick=function(){var k=keysWith();if(!k.length)return say('No changes to copy yet.');var t=L.toJSON(k);L.copy(t).then(function(ok){if(ok)say('Copied. Paste it into a message to Central.');else L.manual(t)})};
+ var sh=document.getElementById('sh');if(navigator.share){sh.hidden=false;sh.onclick=function(){var k=keysWith();if(!k.length)return say('No changes to share yet.');L.share(L.toJSON(k),'SSA map changes')}}
+ document.getElementById('ra').onclick=function(){var k=keysWith();if(!k.length)return say('Nothing to reset.');if(!confirm('Reset ALL edits on every facility back to the live maps? This cannot be undone.'))return;k.forEach(L.clear);draw();say('All edits reset.')};
+ if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('../sw.js',{scope:'../',updateViaCache:'none'}).catch(function(){})})}
+})();
+</script></body></html>

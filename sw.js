@@ -1,5 +1,5 @@
 /* Sonoran Schools HVAC - service worker (offline precache). Bump VERSION when files change. */
-const VERSION = 'ssa-hvac-v7';
+const VERSION = 'ssa-hvac-v8';
 const PRECACHE = [
   './',
   './index.html',
@@ -14,7 +14,12 @@ const PRECACHE = [
   './maps/Tucson_East_Map.html',
   './maps/Tucson_Elementary_Map.html',
   './maps/Dela_Preschool_Map.html',
-  './maps/Central_Office_Map.html'
+  './maps/Central_Office_Map.html',
+  './editor/',
+  './editor/index.html',
+  './editor/map.html',
+  './editor/editor.js',
+  './editor/editor-lib.js'
 ];
 
 self.addEventListener('install', (event) => {

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Loading map editor…</title>
+<meta name="robots" content="noindex">
+<style>body{font:17px system-ui,sans-serif;margin:0;padding:28px;background:#eef2f7;color:#1b2733}a{color:#1F4E79}</style></head>
+<body><p id="m">Loading the map editor&hellip;</p>
+<script>
+(function(){
+ var OK={Central_Office_Map:1,SSA_Phoenix_Map:1,Paragon_Map:1,Tucson_High_Map:1,Tucson_East_Map:1,Tucson_Elementary_Map:1,Dela_Preschool_Map:1};
+ var m=(new URLSearchParams(location.search).get('m')||'').replace(/\.html$/,'');
+ function fail(){document.getElementById('m').innerHTML='Could not load that map. <a href="./">Back to the editor home</a>'}
+ if(!OK[m]){location.replace('./');return}
+ /* Accept: text/html makes the service worker fetch network-first (fresh map when online, cached copy when offline). */
+ fetch('../maps/'+m+'.html',{headers:{Accept:'text/html'}}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).then(function(t){
+  document.open();document.write(t);document.close();
+  function add(src,cb){var s=document.createElement('script');s.src=src;s.onload=cb;document.body.appendChild(s)}
+  add('editor-lib.js',function(){add('editor.js')});
+ }).catch(fail);
+})();
+</script></body></html>
